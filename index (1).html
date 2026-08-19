@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naija Breakfast Place — Order Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #161615;
+    --charcoal: #1f1f1e;
+    --red: #d8261f;
+    --red-dark: #a81b16;
+    --gold: #d4af37;
+    --gold-soft: #e8cf7a;
+    --cream: #f3efe4;
+    --cream-dim: #cfc9b8;
+    --line: rgba(243,239,228,0.12);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--black);
+    font-family: 'Inter', sans-serif;
+    color: var(--cream);
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px;
+  }
+  .app {
+    width: 100%;
+    max-width: 460px;
+    background: var(--charcoal);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  }
+  .header {
+    background: var(--black);
+    padding: 22px 20px 18px;
+    text-align: center;
+    position: relative;
+    border-bottom: 3px solid var(--red);
+  }
+  .rings {
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 8px;
+    border-radius: 50%;
+    border: 3px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rings::before {
+    content: '';
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2.5px solid var(--red);
+  }
+  .brand-name {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--red);
+    margin: 0;
+    letter-spacing: 0.3px;
+  }
+  .brand-sub {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+    margin: 4px 0 0;
+  }
+  .status {
+    font-size: 11px;
+    color: var(--cream-dim);
+    margin-top: 6px;
+  }
+  .status-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4ec97a;
+    margin-right: 5px;
+  }
+  .chat-window {
+    height: 440px;
+    overflow-y: auto;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(216,38,31,0.05), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(212,175,55,0.05), transparent 40%),
+      var(--charcoal);
+  }
+  .msg {
+    max-width: 82%;
+    padding: 10px 13px;
+    border-radius: 14px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+  .msg.bot {
+    align-self: flex-start;
+    background: #2a2a28;
+    border: 1px solid var(--line);
+    border-bottom-left-radius: 3px;
+    color: var(--cream);
+  }
+  .msg.user {
+    align-self: flex-end;
+    background: var(--red);
+    color: #fff;
+    border-bottom-right-radius: 3px;
+  }
+  .msg.bot .label {
+    display: block;
+    font-size: 10.5px;
+    color: var(--gold-soft);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 3px;
+    text-transform: uppercase;
+  }
+  .order-panel {
+    border-top: 1px solid var(--line);
+    padding: 12px 16px;
+    background: var(--black);
+    display: none;
+  }
+  .order-panel.show { display: block; }
+  .order-panel h4 {
+    margin: 0 0 8px;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .order-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--cream-dim);
+    padding: 3px 0;
+  }
+  .order-row.total {
+    border-top: 1px solid var(--line);
+    margin-top: 6px;
+    padding-top: 8px;
+    color: var(--cream);
+    font-weight: 600;
+  }
+  .quick-row {
+    display: flex;
+    gap: 8px;
+    padding: 10px 16px 0;
+    background: var(--black);
+  }
+  .quick-btn {
+    background: #2a2a28;
+    border: 1px solid var(--line);
+    color: var(--gold-soft);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+  .quick-btn:active { background: #34342f; }
+  .input-row {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px 14px;
+    background: var(--black);
+    border-top: 1px solid var(--line);
+  }
+  input[type=text] {
+    flex: 1;
+    background: #2a2a28;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 13px;
+    color: var(--cream);
+    font-size: 14.5px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+  }
+  input[type=text]:focus { border-color: var(--gold); }
+  input[type=text]::placeholder { color: var(--cream-dim); }
+  button.send {
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 0 18px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+  button.send:active { background: var(--red-dark); }
+  .footer-note {
+    text-align: center;
+    font-size: 10.5px;
+    color: var(--cream-dim);
+    padding: 10px 16px 16px;
+  }
+  .chat-window::-webkit-scrollbar { width: 5px; }
+  .chat-window::-webkit-scrollbar-thumb { background: rgba(243,239,228,0.15); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="rings"></div>
+    <p class="brand-name">Naija Breakfast Place</p>
+    <p class="brand-sub">Order Assistant</p>
+    <p class="status"><span class="status-dot"></span>Always online</p>
+  </div>
+
+  <div class="chat-window" id="chatWindow"></div>
+
+  <div class="order-panel" id="orderPanel">
+    <h4>Current order</h4>
+    <div id="orderRows"></div>
+  </div>
+
+  <div class="quick-row">
+    <button class="quick-btn" id="menuBtn" type="button">See menu</button>
+    <button class="quick-btn" id="restartBtn" type="button">Start over</button>
+  </div>
+
+  <div class="input-row">
+    <input type="text" id="userInput" placeholder="Type your message…" autocomplete="off">
+    <button class="send" id="sendBtn">Send</button>
+  </div>
+  <p class="footer-note">A self-contained ordering demo — built to show what an automated WhatsApp-style order flow could look like.</p>
+</div>
+
+<script>
+// ---------- MENU DATA ----------
+const MENU = [
+  { id:'fluffy_akara', name:'Fluffy Akara (3 pieces)', price:600, category:'Akara', keywords:['fluffy akara','plain akara'] },
+  { id:'chicken_akara', name:'Chicken Akara (3 big balls)', price:2500, category:'Akara', keywords:['chicken akara'] },
+  { id:'yaji_akara', name:'Yaji Akara (3 big balls, suya spice)', price:1500, category:'Akara', keywords:['yaji akara','suya akara'] },
+  { id:'sausage_akara', name:'Sausage Akara (3 big balls)', price:1500, category:'Akara', keywords:['sausage akara'] },
+  { id:'plantain_akara', name:'Plantain Akara (3 big balls)', price:1500, category:'Akara', keywords:['plantain akara'] },
+  { id:'waffles_chicken_akara', name:'Waffles Chicken Akara (2 pieces)', price:3000, category:'Akara', keywords:['waffles chicken akara','waffle chicken akara'] },
+  { id:'toast_chicken_akara', name:'Toast Bread Chicken Akara (2 pieces)', price:4000, category:'Akara', keywords:['toast bread chicken akara','toast chicken akara'] },
+  { id:'coconut_akara', name:'Coconut Akara (3 big balls)', price:1500, category:'Akara', keywords:['coconut akara'] },
+  { id:'moimoi', name:'Moimoi', price:1200, category:'Akara', keywords:['moimoi','moi moi'] },
+
+  { id:'pap', name:'Pap', price:700, category:'Akara Side', keywords:['pap'] },
+  { id:'custard', name:'Custard', price:700, category:'Akara Side', keywords:['custard'] },
+  { id:'tapioca', name:'Tapioca', price:1000, category:'Akara Side', keywords:['tapioca'] },
+  { id:'oat', name:'Oat', price:1000, category:'Akara Side', keywords:['oat','oats'] },
+  { id:'garri', name:'Garri', price:300, category:'Akara Side', keywords:['garri'] },
+  { id:'small_milk', name:'Small Milk', price:300, category:'Akara Side', keywords:['small milk'] },
+  { id:'big_milk', name:'Big Milk', price:700, category:'Akara Side', keywords:['big milk'] },
+  { id:'sugar', name:'Sugar', price:100, category:'Akara Side', keywords:['sugar'] },
+  { id:'bread', name:'Bread', price:700, category:'Akara Side', keywords:['bread'] },
+  { id:'honey', name:'Honey', price:400, category:'Akara Side', keywords:['honey'] },
+  { id:'date_powder', name:'Date Powder', price:300, category:'Akara Side', keywords:['date powder'] },
+
+  { id:'boiled_egg', name:'Boiled Egg', price:300, category:'Proteins', keywords:['boiled egg'] },
+  { id:'fried_egg', name:'Fried Egg', price:1000, category:'Proteins', keywords:['fried egg'] },
+  { id:'sausage', name:'Sausage', price:400, category:'Proteins', keywords:['sausage'] },
+  { id:'beef', name:'Beef', price:500, category:'Proteins', keywords:['beef'] },
+  { id:'chicken', name:'Chicken', price:2000, category:'Proteins', keywords:['chicken'] },
+  { id:'turkey', name:'Turkey', price:3500, category:'Proteins', keywords:['turkey'] },
+  { id:'ponmo', name:'Ponmo', price:300, category:'Proteins', keywords:['ponmo'] },
+  { id:'titus_fish', name:'Titus Fish', price:1500, category:'Proteins', keywords:['titus fish','titus'] },
+  { id:'hake_fish', name:'Hake Fish', price:2500, category:'Proteins', keywords:['hake fish','hake'] },
+
+  { id:'yam_egg', name:'Yam and Egg', price:2500, category:'Mains', keywords:['yam and egg','yam & egg'] },
+  { id:'indomie_egg', name:'Indomie and Egg', price:2500, category:'Mains', keywords:['indomie and egg','indomie & egg','indomie'] },
+  { id:'plantain_egg', name:'Plantain and Egg', price:2500, category:'Mains', keywords:['plantain and egg','plantain & egg'] },
+  { id:'ewa_agoyin', name:'Ewa Agoyin', price:1000, category:'Mains', keywords:['ewa agoyin','ewa'] },
+  { id:'spaghetti_chicken', name:'Stir Fry Spaghetti and Chicken', price:4500, category:'Mains', keywords:['spaghetti and chicken','stir fry spaghetti','spaghetti'] },
+  { id:'boiled_yam', name:'Boiled Yam', price:1000, category:'Mains', keywords:['boiled yam'] },
+  { id:'local_burger', name:'Local Burger', price:2000, category:'Mains', keywords:['local burger','burger'] },
+  { id:'side_plantain', name:'Side Plantain', price:700, category:'Mains', keywords:['side plantain'] },
+  { id:'plantain_garden_egg', name:'Plantain and Garden Egg Sauce', price:2500, category:'Mains', keywords:['plantain and garden egg sauce','garden egg sauce plantain'] },
+  { id:'yam_garden_egg', name:'Yam and Garden Egg Sauce', price:2500, category:'Mains', keywords:['yam and garden egg sauce'] }
+];
+
+const EXIT_PHRASES = ["that's all","thats all","that's it","thats it","nothing else","that would be all","that will be all","done","finish","no thanks","no more","nope","no"];
+const RESTART_PHRASES = ["restart","start over","start again","cancel order","cancel"];
+const YES_PATTERN = /\b(yes|yeah|yep|yup|confirm|correct|sure|ok|okay)\b/;
+const NO_PATTERN = /\b(no|nah|change|edit|wrong)\b/;
+const WORD_NUMS = { a:1, an:1, one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8 };
+
+// ---------- STATE ----------
+let state = { step: 'ordering', items: [], time: '', name: '' };
+
+const chatWindow = document.getElementById('chatWindow');
+const userInput = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+const orderPanel = document.getElementById('orderPanel');
+const orderRows = document.getElementById('orderRows');
+const menuBtn = document.getElementById('menuBtn');
+const restartBtn = document.getElementById('restartBtn');
+
+function addMessage(text, sender, label) {
+  const el = document.createElement('div');
+  el.className = 'msg ' + sender;
+  if (label) {
+    const l = document.createElement('span');
+    l.className = 'label';
+    l.textContent = label;
+    el.appendChild(l);
+  }
+  const body = document.createElement('span');
+  body.textContent = text;
+  el.appendChild(body);
+  chatWindow.appendChild(el);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+
+function botSay(text) {
+  addMessage(text, 'bot', 'Naija Breakfast Place');
+}
+
+function renderOrderPanel() {
+  if (!state.items.length) { orderPanel.classList.remove('show'); return; }
+  orderPanel.classList.add('show');
+  let total = 0;
+  orderRows.innerHTML = '';
+  state.items.forEach(it => {
+    const lineTotal = it.price * it.qty;
+    total += lineTotal;
+    const row = document.createElement('div');
+    row.className = 'order-row';
+    row.innerHTML = `<span>${it.qty > 1 ? it.qty + 'x ' : ''}${it.name}</span><span>₦${lineTotal.toLocaleString()}</span>`;
+    orderRows.appendChild(row);
+  });
+  if (state.time) {
+    const row = document.createElement('div');
+    row.className = 'order-row';
+    row.innerHTML = `<span>Time</span><span>${state.time}</span>`;
+    orderRows.appendChild(row);
+  }
+  if (state.name) {
+    const row = document.createElement('div');
+    row.className = 'order-row';
+    row.innerHTML = `<span>Name</span><span>${state.name}</span>`;
+    orderRows.appendChild(row);
+  }
+  const totalRow = document.createElement('div');
+  totalRow.className = 'order-row total';
+  totalRow.innerHTML = `<span>Total</span><span>₦${total.toLocaleString()}</span>`;
+  orderRows.appendChild(totalRow);
+}
+
+function extractQuantity(precedingText) {
+  const tokens = precedingText.trim().split(/\s+/).filter(Boolean);
+  if (!tokens.length) return 1;
+  const last = tokens[tokens.length - 1].replace(/[^a-z0-9]/g, '');
+  if (/^\d+$/.test(last)) return parseInt(last, 10);
+  if (WORD_NUMS[last] !== undefined) return WORD_NUMS[last];
+  return 1;
+}
+
+function findMatches(rawText) {
+  let working = ' ' + rawText.toLowerCase() + ' ';
+  const pairs = [];
+  MENU.forEach(item => item.keywords.forEach(kw => pairs.push({ item, kw })));
+  pairs.sort((a, b) => b.kw.length - a.kw.length);
+  const found = [];
+  pairs.forEach(({ item, kw }) => {
+    const pos = working.indexOf(kw);
+    if (pos !== -1) {
+      const before = working.slice(Math.max(0, pos - 20), pos);
+      const qty = extractQuantity(before);
+      found.push({ item, qty });
+      working = working.slice(0, pos) + ' '.repeat(kw.length) + working.slice(pos + kw.length);
+    }
+  });
+  return found;
+}
+
+function addOrIncrementItem(item, qty) {
+  const existing = state.items.find(i => i.id === item.id);
+  if (existing) existing.qty += qty;
+  else state.items.push({ id: item.id, name: item.name, price: item.price, qty });
+}
+
+function containsPhrase(text, phrases) {
+  return phrases.some(p => new RegExp('\\b' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(text));
+}
+
+function buildMenuText() {
+  const cats = ['Akara', 'Akara Side', 'Proteins', 'Mains'];
+  let out = "Here's our full menu:\n";
+  cats.forEach(cat => {
+    out += `\n${cat.toUpperCase()}\n`;
+    MENU.filter(m => m.category === cat).forEach(m => {
+      out += `- ${m.name} — ₦${m.price.toLocaleString()}\n`;
+    });
+  });
+  return out.trim();
+}
+
+function buildSummaryText() {
+  let out = "Here's your order:\n\n";
+  let total = 0;
+  state.items.forEach(it => {
+    const lineTotal = it.price * it.qty;
+    total += lineTotal;
+    out += `- ${it.qty > 1 ? it.qty + 'x ' : ''}${it.name} — ₦${lineTotal.toLocaleString()}\n`;
+  });
+  out += `\nTotal: ₦${total.toLocaleString()}`;
+  out += `\nTime: ${state.time}`;
+  out += `\nName: ${state.name}`;
+  return out;
+}
+
+function resetState() {
+  state = { step: 'ordering', items: [], time: '', name: '' };
+  renderOrderPanel();
+}
+
+function handleMessage(text) {
+  const lower = text.toLowerCase().trim();
+
+  if (lower === 'menu' || lower.includes('see menu') || lower.includes('show menu')) {
+    botSay(buildMenuText());
+    return;
+  }
+  if (containsPhrase(lower, RESTART_PHRASES)) {
+    resetState();
+    botSay("No problem, starting fresh. What would you like to order? (Type 'menu' anytime to see the full list.)");
+    return;
+  }
+
+  switch (state.step) {
+    case 'ordering': {
+      if (state.items.length > 0 && containsPhrase(lower, EXIT_PHRASES)) {
+        state.step = 'time';
+        botSay("Great! Is this pickup or delivery, and what time works for you?");
+        return;
+      }
+      const found = findMatches(lower);
+      if (found.length) {
+        found.forEach(f => addOrIncrementItem(f.item, f.qty));
+        renderOrderPanel();
+        const added = found.map(f => `${f.qty > 1 ? f.qty + 'x ' : ''}${f.item.name}`).join(', ');
+        botSay(`Got it — added ${added}. Anything else, or is that all?`);
+      } else if (state.items.length === 0) {
+        botSay("Hmm, I didn't catch an item from our menu there. Type 'menu' to see everything, or tell me what you'd like.");
+      } else {
+        botSay("I didn't catch that — type 'menu' for the full list, name another item, or say 'that's all' if you're done.");
+      }
+      break;
+    }
+    case 'time': {
+      state.time = text.trim();
+      state.step = 'name';
+      renderOrderPanel();
+      botSay("Perfect. What name should I put this order under?");
+      break;
+    }
+    case 'name': {
+      state.name = text.trim();
+      state.step = 'confirm';
+      renderOrderPanel();
+      botSay(buildSummaryText() + "\n\nShall I confirm this order? (yes/no)");
+      break;
+    }
+    case 'confirm': {
+      if (YES_PATTERN.test(lower)) {
+        state.step = 'done';
+        botSay("🎉 Order confirmed! Thank you — we'll have it ready for you. See you soon!");
+      } else if (NO_PATTERN.test(lower)) {
+        state.step = 'ordering';
+        botSay("No problem — tell me what to add, or type 'restart' to start the order fresh.");
+      } else {
+        botSay("Just to confirm — should I go ahead with this order? (yes/no)");
+      }
+      break;
+    }
+    case 'done': {
+      botSay("This order's already confirmed! Type 'restart' if you'd like to place a new one.");
+      break;
+    }
+  }
+}
+
+function sendMessage() {
+  const text = userInput.value.trim();
+  if (!text) return;
+  addMessage(text, 'user');
+  userInput.value = '';
+  handleMessage(text);
+  userInput.focus();
+}
+
+sendBtn.addEventListener('click', sendMessage);
+userInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
+menuBtn.addEventListener('click', () => { addMessage('menu', 'user'); handleMessage('menu'); });
+restartBtn.addEventListener('click', () => { addMessage('restart', 'user'); handleMessage('restart'); });
+
+// Initial greeting
+botSay("Hi! Welcome to Naija Breakfast Place 👋 What would you like to order today? (Type 'menu' anytime to see the full list.)");
+</script>
+
+</body>
+</html>
